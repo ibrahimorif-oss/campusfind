@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CampusFind</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#F7F8FC;--card:#fff;--tx:#202B3C;--mu:#8993A4;--pri:#243B64;--sec:#4779C7;--bd:#E4E8F0;--ok:#1f9d55;--wa:#e58a00;--er:#d64545;--soft:#EEF2FA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#18202e;--tx:#e8edf5;--mu:#98a3b6;--pri:#6f9bea;--sec:#4779C7;--bd:#2a3446;--soft:#212b3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#18202e;--tx:#e8edf5;--mu:#98a3b6;--pri:#6f9bea;--sec:#4779C7;--bd:#2a3446;--soft:#212b3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--bd);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:700;font-size:20px;color:var(--pri);padding:4px 10px 16px}
+aside a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--tx);text-decoration:none;transition:.15s}
+aside a:hover{background:var(--soft)}aside a.on{background:var(--pri);color:#fff}
+.bdg{margin-left:auto;background:var(--er);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--bd)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--sec);color:#fff;display:grid;place-items:center;font-weight:600;flex:none;font-size:13px}
+main{padding:24px 32px;max-width:1200px;width:100%}
+h1{font-size:26px;margin:0 0 4px}.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 2px 10px rgba(30,45,80,.05)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px}
+.grid.list{grid-template-columns:1fr}.grid.list .post{display:grid;grid-template-columns:200px 1fr}
+.post{overflow:hidden;transition:.2s;display:flex;flex-direction:column}.post:hover{transform:translateY(-3px)}
+.ph{height:170px;background:linear-gradient(135deg,var(--sec),var(--pri));display:grid;place-items:center;font-size:54px;background-size:cover;background-position:center;cursor:pointer}
+.pb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{display:inline-block;background:var(--soft);color:var(--pri);border-radius:99px;padding:1px 10px;font-size:12px}
+.tag.Returned{background:#dff5e7;color:var(--ok)}.tag.Archived{background:#eee;color:#666}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s}.btn:hover{background:var(--soft)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{opacity:.9}.btn.d{color:var(--er)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:9px 12px;width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.empty{text-align:center;padding:50px;color:var(--mu);grid-column:1/-1}
+.form{padding:22px;max-width:640px;display:grid;gap:12px}.err{color:var(--er);font-size:13px}
+.chat{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 130px);overflow:hidden;margin-top:16px}
+.cl{border-right:1px solid var(--bd);overflow:auto}.ci{padding:12px;display:flex;gap:10px;cursor:pointer;border-bottom:1px solid var(--bd)}.ci.on,.ci:hover{background:var(--soft)}
+.cw{display:flex;flex-direction:column;min-height:0}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:70%;padding:8px 12px;border-radius:14px;background:var(--soft)}.m.me{align-self:flex-end;background:var(--sec);color:#fff}.m small{display:block;opacity:.7;font-size:11px}
+.n{padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--bd)}.n.u{background:var(--soft)}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:92%;background:var(--card);color:var(--tx)}dialog::backdrop{background:rgba(10,20,40,.5)}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--pri);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}#toast.s{opacity:1}
+.tabs{display:flex;gap:6px;margin:12px 0}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow:auto;padding:8px}aside a span.t,.me,.logo{display:none}main{padding:16px}.grid{grid-template-columns:1fr}.chat{grid-template-columns:1fr;height:auto}.cl{max-height:200px}.msgs{height:320px}}
+
+/* ================= GLASS THEME (added; nothing above this line was edited) ================= */
+/* Palette tokens – tweak here */
+:root{--baby-blue:#89CFF0;--baby-blue-deep:#5BB6E6;--page:#F4FAFE;--on-blue:#12305a;
+--glass-bg:rgba(255,255,255,.55);--glass-bg-strong:rgba(255,255,255,.78);--glass-border:rgba(255,255,255,.85);
+--glass-shadow:0 8px 30px rgba(94,170,220,.18);--glass-glow:0 0 22px rgba(137,207,240,.6);
+--glass-top:inset 0 1px 0 rgba(255,255,255,.95);--glass-blur:blur(14px) saturate(140%);--ease:.3s ease;--blob-op:1;
+--mu:#5f6b80;--bd:rgba(120,170,210,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1320;--glass-bg:rgba(30,42,62,.55);--glass-bg-strong:rgba(30,42,62,.8);--glass-border:rgba(137,207,240,.22);--glass-shadow:0 8px 30px rgba(0,0,0,.35);--glass-top:inset 0 1px 0 rgba(255,255,255,.16);--blob-op:.25}}
+:root[data-theme="dark"]{--page:#0d1320;--glass-bg:rgba(30,42,62,.55);--glass-bg-strong:rgba(30,42,62,.8);--glass-border:rgba(137,207,240,.22);--glass-shadow:0 8px 30px rgba(0,0,0,.35);--glass-top:inset 0 1px 0 rgba(255,255,255,.16);--blob-op:.25}
+
+/* Animated background: drifting pastel blobs + faint shimmer (transform/opacity only) */
+body{background:var(--page)}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;opacity:var(--blob-op);will-change:transform;
+background:radial-gradient(40% 40% at 20% 25%,rgba(137,207,240,.45),transparent 70%),radial-gradient(35% 35% at 80% 20%,rgba(190,225,250,.6),transparent 70%),radial-gradient(45% 45% at 70% 80%,rgba(137,207,240,.35),transparent 70%),radial-gradient(30% 30% at 25% 85%,rgba(210,236,252,.65),transparent 70%);
+animation:cf-drift 40s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);animation:cf-shimmer 14s ease-in-out infinite}
+@keyframes cf-drift{0%{transform:translate3d(-3%,-2%,0) scale(1)}50%{transform:translate3d(4%,3%,0) scale(1.08)}100%{transform:translate3d(-2%,5%,0) scale(1.03)}}
+@keyframes cf-shimmer{0%,100%{opacity:0;transform:translateX(-30%)}50%{opacity:.45;transform:translateX(30%)}}
+
+/* Frosted panels: sidebar, cards, dialog */
+.card,aside,dialog{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-top)}
+.card{transition:box-shadow var(--ease),transform var(--ease),background var(--ease)}
+.card:hover{box-shadow:var(--glass-shadow),var(--glass-glow),var(--glass-top)}
+.post{transition:box-shadow var(--ease),transform var(--ease)}
+dialog{background:var(--glass-bg-strong)}
+dialog::backdrop{background:rgba(20,50,90,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cl,.me,.n,.ci{border-color:var(--glass-border)}
+
+/* Buttons, chips, tags, inputs */
+.btn,.chip{background:var(--glass-bg);border-color:var(--glass-border);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(94,170,220,.14),var(--glass-top);transition:transform var(--ease),box-shadow var(--ease),background var(--ease)}
+.btn:hover,.chip:hover{background:var(--glass-bg-strong);transform:translateY(-2px);box-shadow:0 8px 20px rgba(94,170,220,.22),var(--glass-glow),var(--glass-top)}
+.btn:disabled:hover{transform:none;box-shadow:0 4px 14px rgba(94,170,220,.14),var(--glass-top)}
+.btn.p,.chip.on{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 55%),linear-gradient(135deg,#a5dcf6,#6cbdea);border-color:rgba(255,255,255,.85);color:var(--on-blue)}
+.btn.p:hover{opacity:1}
+.tag{background:rgba(137,207,240,.28);box-shadow:inset 0 0 0 1px var(--glass-border),var(--glass-top)}
+input,select,textarea{background:var(--glass-bg-strong);border-color:var(--glass-border);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:box-shadow var(--ease),border-color var(--ease)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--baby-blue-deep);box-shadow:var(--glass-glow)}
+
+/* Glass icons: sidebar emoji sit on a frosted baby-blue tile (pseudo-element, no layout change) */
+aside a{position:relative;isolation:isolate;transition:transform var(--ease),background var(--ease),box-shadow var(--ease)}
+aside a::before{content:"";position:absolute;left:6px;top:50%;width:32px;height:32px;transform:translateY(-50%);z-index:-1;border-radius:10px;
+background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(137,207,240,.35));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 0 12px rgba(137,207,240,.45);transition:box-shadow var(--ease)}
+aside a:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+aside a:hover::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.8),0 0 20px rgba(137,207,240,.85)}
+aside a.on{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(137,207,240,.55));color:var(--on-blue);box-shadow:var(--glass-top),var(--glass-glow)}
+.logo{text-shadow:0 0 14px rgba(137,207,240,.9)}
+/* Avatars: glass orbs */
+.av{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(137,207,240,.55));color:var(--on-blue);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 0 14px rgba(137,207,240,.6)}
+/* Photo placeholders: baby-blue gradient + glass disc behind the emoji (hidden when a real photo is set) */
+.ph{position:relative;isolation:isolate;background-image:linear-gradient(135deg,#c9eafa,#89CFF0 60%,#afe0fa)}
+.ph::before{content:"";position:absolute;top:50%;left:50%;width:1.7em;height:1.7em;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;
+background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.18));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 0 24px rgba(137,207,240,.7);transition:box-shadow var(--ease)}
+.ph:hover::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.8),0 0 36px rgba(137,207,240,1)}
+.ph[style*="background-image"]::before{display:none}
+
+/* Chat, list rows, toast */
+.m{background:var(--glass-bg-strong);box-shadow:var(--glass-top)}
+.m.me{background:linear-gradient(135deg,#a5dcf6,#6cbdea);color:var(--on-blue)}
+.ci,.n{transition:background var(--ease)}
+.ci.on,.ci:hover,.n.u{background:rgba(137,207,240,.22)}
+#toast{background:linear-gradient(135deg,#a5dcf6,#6cbdea);color:var(--on-blue);box-shadow:var(--glass-shadow),var(--glass-glow),var(--glass-top)}
+
+/* Reduced motion: no animation, no transitions */
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}body::after{opacity:0}*,*::before,*::after{transition:none!important}}
+/* ================= END GLASS THEME ================= */
+
+/* ===================================================================
+   OBSIDIAN BLACK × ICE GRAY GLASS × RACING RED  — CSS ONLY
+   =================================================================== */
+
+/* ---------- 1. TOKENS (forced dark; beats the old light/dark rules) ---------- */
+:root:root:root{
+  --obsidian:#08090C;--carbon:#111318;--graphite:#191C23;
+  --ice:#DCE1E8;--silver:#AAB2BE;--steel:#454C57;
+  --red:#F3263E;--crimson:#A90F28;
+  --bg:#08090C;--page:#08090C;--card:#111318;--tx:#E9EDF3;--mu:#AAB2BE;
+  --pri:#DCE1E8;--sec:#454C57;--bd:rgba(220,225,232,.12);--soft:rgba(220,225,232,.07);
+  --er:#F3263E;--ok:#4fd18b;--wa:#F3B33E;--on-blue:#E9EDF3;
+  --baby-blue:#DCE1E8;--baby-blue-deep:#F3263E;
+  --glass-bg:linear-gradient(160deg,rgba(38,42,52,.62),rgba(14,16,21,.78));
+  --glass-bg-strong:rgba(10,11,15,.82);
+  --glass-border:rgba(220,225,232,.14);
+  --glass-top:inset 0 1px 0 rgba(220,225,232,.14);
+  --glass-shadow:0 24px 48px -22px rgba(0,0,0,.8),0 3px 8px rgba(0,0,0,.45);
+  --glass-glow:0 0 0 1px rgba(243,38,62,.35),0 0 26px rgba(243,38,62,.16);
+  --glass-blur:blur(18px) saturate(130%);
+  --blob-op:1;color-scheme:dark;
+}
+::selection{background:rgba(243,38,62,.45);color:#fff}
+*{scrollbar-width:thin;scrollbar-color:#454C57 transparent}
+option{background:#111318;color:#E9EDF3}
+input::placeholder,textarea::placeholder{color:#7d8696}
+input[type=checkbox]{accent-color:#F3263E}
+
+/* ---------- 2. BACKGROUND: obsidian + faint ice haze + a whisper of red ---------- */
+body{background:#08090C;color:var(--tx)}
+body::before{
+  background:
+    radial-gradient(38% 38% at 15% 20%,rgba(220,225,232,.07),transparent 70%),
+    radial-gradient(34% 34% at 85% 15%,rgba(69,76,87,.28),transparent 70%),
+    radial-gradient(40% 40% at 80% 90%,rgba(243,38,62,.10),transparent 70%),
+    radial-gradient(34% 34% at 20% 85%,rgba(25,28,35,.9),transparent 70%);
+}
+body::after{background:linear-gradient(115deg,transparent 40%,rgba(220,225,232,.06) 50%,transparent 60%)}
+
+/* ---------- 3. GLASS SURFACES ---------- */
+.card,aside,dialog{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),var(--glass-top),inset 0 -1px 0 rgba(0,0,0,.4);
+}
+.card:hover{box-shadow:var(--glass-shadow),var(--glass-glow),var(--glass-top)}
+aside{border-width:0 1px 0 0;background:linear-gradient(180deg,rgba(22,25,32,.78),rgba(8,9,12,.88))}
+aside::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,#F3263E,rgba(243,38,62,0) 70%)}
+dialog{background:linear-gradient(160deg,rgba(30,34,43,.92),rgba(10,11,15,.96))}
+dialog::backdrop{background:rgba(4,5,8,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cl,.me,.n,.ci{border-color:rgba(220,225,232,.1)}
+
+/* ---------- 4. TYPOGRAPHY ---------- */
+h1{letter-spacing:-.025em;background:linear-gradient(180deg,#fff,#AAB2BE);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.logo{color:#fff;letter-spacing:.04em;text-shadow:0 0 18px rgba(243,38,62,.35)}
+
+/* ---------- 5. NAV ---------- */
+aside a{color:var(--tx)}
+aside a::before{
+  background:linear-gradient(160deg,rgba(220,225,232,.16),rgba(220,225,232,.03));
+  box-shadow:inset 0 1px 0 rgba(220,225,232,.25),inset 0 0 0 1px rgba(220,225,232,.12),0 0 0 rgba(243,38,62,0)}
+aside a:hover{background:rgba(220,225,232,.06)}
+aside a:hover::before{box-shadow:inset 0 1px 0 rgba(220,225,232,.3),inset 0 0 0 1px rgba(220,225,232,.2),0 0 16px rgba(243,38,62,.35)}
+aside a.on{
+  background:linear-gradient(90deg,rgba(243,38,62,.20),rgba(220,225,232,.05));
+  color:#fff;box-shadow:inset 3px 0 0 #F3263E,var(--glass-top)}
+aside a.on::before{box-shadow:inset 0 1px 0 rgba(220,225,232,.3),inset 0 0 0 1px rgba(243,38,62,.5),0 0 18px rgba(243,38,62,.45)}
+.bdg{background:linear-gradient(135deg,#F3263E,#A90F28);box-shadow:0 0 12px rgba(243,38,62,.5)}
+.av{background:linear-gradient(160deg,#3a404c,#14161b);color:#DCE1E8;
+  box-shadow:inset 0 1px 0 rgba(220,225,232,.3),inset 0 0 0 1px rgba(220,225,232,.18),0 0 0 2px rgba(243,38,62,.0)}
+
+/* ---------- 6. BUTTONS, CHIPS, TAGS, INPUTS ---------- */
+.btn,.chip{background:rgba(220,225,232,.06);border-color:rgba(220,225,232,.16);color:var(--tx);
+  box-shadow:0 6px 16px -8px rgba(0,0,0,.7),var(--glass-top)}
+.btn:hover,.chip:hover{background:rgba(220,225,232,.12);border-color:rgba(220,225,232,.3);
+  box-shadow:0 10px 22px -8px rgba(0,0,0,.8),var(--glass-top)}
+.btn.p{
+  background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 50%),linear-gradient(135deg,#F3263E,#A90F28);
+  border-color:rgba(255,120,135,.55);color:#fff;
+  box-shadow:0 8px 22px -6px rgba(243,38,62,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.p:hover{box-shadow:0 12px 30px -6px rgba(243,38,62,.7),0 0 0 1px rgba(255,120,135,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.d{color:#ff7a8a}
+.btn:disabled:hover{background:rgba(220,225,232,.06);transform:none}
+.chip.on{background:rgba(220,225,232,.12);border-color:#F3263E;color:#fff;
+  box-shadow:inset 0 -2px 0 #F3263E,0 6px 18px -8px rgba(243,38,62,.6)}
+.tag{background:rgba(220,225,232,.09);color:#DCE1E8;box-shadow:inset 0 0 0 1px rgba(220,225,232,.16)}
+.tag.Returned{background:rgba(79,209,139,.14);color:#6fe0a3}
+.tag.Archived{background:rgba(170,178,190,.14);color:#AAB2BE}
+input,select,textarea{background:rgba(8,9,12,.62);border-color:rgba(220,225,232,.16);color:var(--tx)}
+input:focus,select:focus,textarea:focus{border-color:#F3263E;box-shadow:0 0 0 3px rgba(243,38,62,.18),0 0 22px rgba(243,38,62,.14)}
+
+/* ---------- 7. POST PHOTOS / PLACEHOLDERS ---------- */
+.ph{background-image:linear-gradient(135deg,#1d2028,#2b303b 55%,#14161b);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ph::before{background:linear-gradient(160deg,rgba(220,225,232,.22),rgba(220,225,232,.04));
+  box-shadow:inset 0 1px 0 rgba(220,225,232,.4),inset 0 0 0 1px rgba(220,225,232,.18),0 0 30px rgba(243,38,62,.22)}
+.ph:hover::before{box-shadow:inset 0 1px 0 rgba(220,225,232,.5),inset 0 0 0 1px rgba(220,225,232,.3),0 0 42px rgba(243,38,62,.5)}
+.ph::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 62%,rgba(243,38,62,.22) 62.4%,transparent 63.6%)}
+.ph[style*="background-image"]::after{display:none}
+.post:hover .ph{transform:scale(1.06)}           /* subtle image zoom (clipped by .post overflow) */
+
+/* ---------- 8. CHAT / LISTS / TOAST ---------- */
+.m{background:rgba(220,225,232,.08);box-shadow:var(--glass-top)}
+.m.me{background:linear-gradient(135deg,#c81b32,#7d0c1d);color:#fff;box-shadow:0 6px 16px -8px rgba(243,38,62,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.ci.on,.ci:hover{background:rgba(220,225,232,.07)}
+.ci.on{box-shadow:inset 3px 0 0 #F3263E}
+.n.u{background:rgba(243,38,62,.07);box-shadow:inset 3px 0 0 #F3263E}
+#toast{background:rgba(17,19,24,.94);color:#E9EDF3;border:1px solid rgba(220,225,232,.18);border-left:3px solid #F3263E;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px -12px rgba(0,0,0,.8),var(--glass-top)}
+a{color:#DCE1E8}a:hover{color:#F3263E}
+
+/* ---------- 9. CINEMATIC INTRO (pure CSS, runs once per page load, never blocks input) ---------- */
+html::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent,#F3263E 45%,#fff 50%,#F3263E 55%,transparent) -60% 50%/45% 2px no-repeat,
+    radial-gradient(60% 40% at 50% 50%,rgba(243,38,62,.12),transparent 70%),
+    #08090C;
+  filter:none;animation:cf-intro-bg 1.6s ease-in-out both}
+html::after{content:"CAMPUSFIND";position:fixed;top:50%;left:50%;z-index:9999;pointer-events:none;
+  font:700 clamp(28px,6vw,56px)/1 Inter,system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em;white-space:nowrap;
+  background:linear-gradient(110deg,#5b626e 0%,#DCE1E8 38%,#fff 50%,#DCE1E8 62%,#5b626e 100%) 120% 0/260% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  opacity:0;animation:cf-intro-logo 1.6s ease-in-out both}
+@keyframes cf-intro-bg{
+  0%{opacity:1;visibility:visible;background-position:-60% 50%,50% 50%,0 0}
+  38%{background-position:160% 50%,50% 50%,0 0}
+  72%{opacity:1}
+  99%{opacity:0;visibility:visible}
+  100%{opacity:0;visibility:hidden;background-position:160% 50%,50% 50%,0 0}}
+@keyframes cf-intro-logo{
+  0%,18%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(1.06);background-position:120% 0}
+  42%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}
+  70%{opacity:1;background-position:-20% 0}
+  98%{opacity:0;filter:blur(4px);transform:translate(-50%,-50%) scale(.99);background-position:-40% 0}
+  100%{opacity:0;visibility:hidden;transform:translate(-50%,-50%)}}
+/* app reveal after the intro (backwards fill => no leftover transform) */
+.app,#auth{animation:cf-reveal .7s cubic-bezier(.2,.7,.2,1) .95s backwards}
+@keyframes cf-reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- 10. SECTION TRANSITION (page change) ---------- */
+main>h1,main>p,main>.chips,main>input{animation:cf-fade-up .55s cubic-bezier(.2,.7,.2,1) backwards}
+main>p{animation-delay:.05s}main>input,main>.chips{animation-delay:.1s}
+@keyframes cf-fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- 11. SCROLL-DRIVEN EFFECTS (progressive enhancement; static if unsupported) ---------- */
+@keyframes cf-rise{from{opacity:0;translate:0 44px}to{opacity:1;translate:0 0}}
+@keyframes cf-img{from{scale:1.14}to{scale:1}}
+@keyframes cf-par{from{translate:0 0}to{translate:0 -7%}}
+@supports (animation-timeline:view()){
+  .grid>.card{animation:cf-rise linear both;animation-timeline:view();animation-range:entry 0% entry 38%}
+  .grid>.card:nth-child(3n+2){animation-range:entry 6% entry 44%}   /* staggered columns */
+  .grid>.card:nth-child(3n){animation-range:entry 12% entry 50%}
+  .grid.list>.card{animation-range:entry 0% entry 35%}
+  .post .ph{animation:cf-img linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  body::before{                                   /* slow drift + gentle scroll parallax */
+    animation-name:cf-drift,cf-par;animation-duration:40s,auto;
+    animation-timing-function:ease-in-out,linear;animation-iteration-count:infinite,1;
+    animation-direction:alternate,normal;animation-fill-mode:none,both;
+    animation-timeline:auto,scroll(root)}
+}
+
+/* ---------- 12. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion:reduce){
+  html::before,html::after{display:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .post:hover .ph{transform:none}
+}
+@media (max-width:760px){aside::after{display:none}}
+/* ================= END OBSIDIAN THEME ================= */
+
+/* ===================================================================
+   LIGHT THEME — DEEP CHARCOAL × ELECTRIC VIOLET × ACID LIME
+   Applies only when Settings → Appearance = Light (html[data-theme="light"]).
+   Dark and System keep the Obsidian theme above. CSS ONLY.
+   =================================================================== */
+:root[data-theme="light"]:root:root:root{
+  --charcoal:#14151A;--violet:#6D28FF;--violet-deep:#4A14C4;--lime:#C6FF00;
+  --bg:#F5F5FA;--page:#F5F5FA;--card:#FFFFFF;--tx:#14151A;--mu:#5B6070;
+  --pri:#6D28FF;--sec:#C6FF00;--bd:rgba(20,21,26,.10);--soft:rgba(109,40,255,.07);
+  --er:#D1264B;--ok:#2F8F2F;--wa:#B8860B;--on-blue:#14151A;
+  --baby-blue:#6D28FF;--baby-blue-deep:#6D28FF;
+  --glass-bg:linear-gradient(160deg,rgba(255,255,255,.86),rgba(246,244,255,.72));
+  --glass-bg-strong:rgba(255,255,255,.92);
+  --glass-border:rgba(20,21,26,.09);
+  --glass-top:inset 0 1px 0 rgba(255,255,255,.95);
+  --glass-shadow:0 22px 44px -24px rgba(60,30,140,.30),0 2px 8px rgba(20,21,26,.06);
+  --glass-glow:0 0 0 1px rgba(109,40,255,.35),0 0 26px rgba(109,40,255,.16);
+  --glass-blur:blur(18px) saturate(150%);
+  --blob-op:1;color-scheme:light;
+}
+:root[data-theme="light"] ::selection{background:#C6FF00;color:#14151A}
+:root[data-theme="light"] *{scrollbar-color:#B7B9C6 transparent}
+:root[data-theme="light"] option{background:#fff;color:#14151A}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#8A8F9E}
+:root[data-theme="light"] input[type=checkbox]{accent-color:#6D28FF}
+
+/* background: pale haze, violet + lime glows */
+:root[data-theme="light"] body{background:#F5F5FA;color:var(--tx)}
+:root[data-theme="light"] body::before{background:
+  radial-gradient(38% 38% at 15% 18%,rgba(109,40,255,.16),transparent 70%),
+  radial-gradient(34% 34% at 85% 15%,rgba(198,255,0,.26),transparent 70%),
+  radial-gradient(40% 40% at 80% 90%,rgba(109,40,255,.12),transparent 70%),
+  radial-gradient(34% 34% at 20% 85%,rgba(220,214,255,.7),transparent 70%)}
+:root[data-theme="light"] body::after{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%)}
+
+/* glass surfaces */
+:root[data-theme="light"] .card,:root[data-theme="light"] aside,:root[data-theme="light"] dialog{background:var(--glass-bg);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),var(--glass-top),inset 0 -1px 0 rgba(20,21,26,.04)}
+:root[data-theme="light"] .card:hover{box-shadow:var(--glass-shadow),var(--glass-glow),var(--glass-top)}
+:root[data-theme="light"] aside{border-width:0 1px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(243,241,252,.82))}
+:root[data-theme="light"] aside::after{background:linear-gradient(90deg,#6D28FF,#C6FF00 60%,rgba(198,255,0,0))}
+:root[data-theme="light"] dialog{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(244,242,253,.95))}
+:root[data-theme="light"] dialog::backdrop{background:rgba(20,21,26,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:root[data-theme="light"] .cl,:root[data-theme="light"] .me,:root[data-theme="light"] .n,:root[data-theme="light"] .ci{border-color:rgba(20,21,26,.08)}
+
+/* type */
+:root[data-theme="light"] h1{background:linear-gradient(180deg,#14151A,#3C3F4D);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+:root[data-theme="light"] .logo{color:#14151A;text-shadow:0 0 18px rgba(198,255,0,.8)}
+
+/* nav */
+:root[data-theme="light"] aside a{color:var(--tx)}
+:root[data-theme="light"] aside a::before{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(109,40,255,.10));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(109,40,255,.18),0 0 0 rgba(109,40,255,0)}
+:root[data-theme="light"] aside a:hover{background:rgba(20,21,26,.05)}
+:root[data-theme="light"] aside a:hover::before{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(109,40,255,.4),0 0 16px rgba(109,40,255,.35)}
+:root[data-theme="light"] aside a.on{background:linear-gradient(135deg,#1B1C23,#2A2C37);color:#fff;
+  box-shadow:inset 3px 0 0 #C6FF00,0 10px 22px -10px rgba(20,21,26,.55)}
+:root[data-theme="light"] aside a.on::before{background:#C6FF00;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 18px rgba(198,255,0,.7)}
+:root[data-theme="light"] .bdg{background:#C6FF00;color:#14151A;font-weight:700;box-shadow:0 0 12px rgba(198,255,0,.7)}
+:root[data-theme="light"] .av{background:linear-gradient(160deg,#2B2D36,#14151A);color:#C6FF00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 2px rgba(109,40,255,.35)}
+
+/* buttons, chips, tags, inputs */
+:root[data-theme="light"] .btn,:root[data-theme="light"] .chip{background:rgba(255,255,255,.75);border-color:rgba(20,21,26,.14);color:var(--tx);
+  box-shadow:0 6px 16px -8px rgba(60,30,140,.28),var(--glass-top)}
+:root[data-theme="light"] .btn:hover,:root[data-theme="light"] .chip:hover{background:#fff;border-color:rgba(109,40,255,.55);
+  box-shadow:0 10px 22px -8px rgba(109,40,255,.35),var(--glass-top)}
+:root[data-theme="light"] .btn.p{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 50%),linear-gradient(135deg,#7C3AFF,#5316E0);
+  border-color:rgba(160,120,255,.7);color:#fff;
+  box-shadow:0 8px 22px -6px rgba(109,40,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="light"] .btn.p:hover{box-shadow:0 12px 30px -6px rgba(109,40,255,.75),0 0 0 2px rgba(198,255,0,.75),inset 0 1px 0 rgba(255,255,255,.45)}
+:root[data-theme="light"] .btn.d{color:#D1264B}
+:root[data-theme="light"] .btn:disabled:hover{background:rgba(255,255,255,.75);transform:none}
+:root[data-theme="light"] .chip.on{background:#14151A;border-color:#14151A;color:#fff;
+  box-shadow:inset 0 -3px 0 #C6FF00,0 8px 18px -8px rgba(20,21,26,.6)}
+:root[data-theme="light"] .tag{background:rgba(109,40,255,.10);color:#4A14C4;box-shadow:inset 0 0 0 1px rgba(109,40,255,.22)}
+:root[data-theme="light"] .tag.Returned{background:rgba(198,255,0,.45);color:#364400;box-shadow:inset 0 0 0 1px rgba(120,150,0,.35)}
+:root[data-theme="light"] .tag.Archived{background:rgba(20,21,26,.08);color:#5B6070}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:rgba(255,255,255,.9);border-color:rgba(20,21,26,.14);color:var(--tx)}
+:root[data-theme="light"] input:focus,:root[data-theme="light"] select:focus,:root[data-theme="light"] textarea:focus{border-color:#6D28FF;box-shadow:0 0 0 3px rgba(109,40,255,.2),0 0 22px rgba(109,40,255,.14)}
+
+/* photos / placeholders */
+:root[data-theme="light"] .ph{background-image:linear-gradient(135deg,#EEEAFF,#DCD3FF 55%,#E9FFA8)}
+:root[data-theme="light"] .ph::before{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.35));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(109,40,255,.2),0 0 30px rgba(109,40,255,.3)}
+:root[data-theme="light"] .ph:hover::before{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(109,40,255,.35),0 0 42px rgba(109,40,255,.5)}
+:root[data-theme="light"] .ph::after{background:linear-gradient(115deg,transparent 62%,rgba(198,255,0,.7) 62.4%,transparent 63.8%)}
+
+/* chat / lists / toast */
+:root[data-theme="light"] .m{background:rgba(255,255,255,.92);color:var(--tx);box-shadow:0 4px 12px -6px rgba(20,21,26,.2),var(--glass-top)}
+:root[data-theme="light"] .m.me{background:linear-gradient(135deg,#7C3AFF,#5316E0);color:#fff;box-shadow:0 6px 16px -8px rgba(109,40,255,.6),inset 0 1px 0 rgba(255,255,255,.3)}
+:root[data-theme="light"] .ci.on,:root[data-theme="light"] .ci:hover{background:rgba(109,40,255,.07)}
+:root[data-theme="light"] .ci.on{box-shadow:inset 3px 0 0 #6D28FF}
+:root[data-theme="light"] .n.u{background:rgba(109,40,255,.07);box-shadow:inset 3px 0 0 #6D28FF}
+:root[data-theme="light"] #toast{background:#14151A;color:#fff;border:1px solid rgba(255,255,255,.12);border-left:3px solid #C6FF00;
+  box-shadow:0 18px 40px -12px rgba(20,21,26,.55)}
+:root[data-theme="light"] a{color:#5316E0}:root[data-theme="light"] a:hover{color:#14151A}
+
+/* ===================================================================
+   MOTION & COMPONENT POLISH — CSS ONLY (appended; nothing above edited)
+   Dark/System = racing red + ice gray.  Light = violet/lime equivalents
+   via the --ac / --ring / --shine / --glow / --pulse tokens below.
+   =================================================================== */
+:root:root:root{--ac:243,38,62;--ring:220,225,232;--shine:220,225,232;--glow:243,38,62;--pulse:243,38,62;--dash:220,225,232;--sbt:#F3263E;--sbk:rgba(8,9,12,.55)}
+:root[data-theme="light"]:root:root:root{--ac:109,40,255;--ring:109,40,255;--shine:198,255,0;--glow:109,40,255;--pulse:198,255,0;--dash:20,21,26;--sbt:#6D28FF;--sbk:rgba(20,21,26,.06)}
+
+/* ---- Scrollbar: thin dark track, red thumb ---- */
+:root:root *{scrollbar-width:thin;scrollbar-color:var(--sbt) var(--sbk)}
+
+/* ---- Animated navigation (250–350ms) ---- */
+aside a{transition:transform .3s ease,background .3s ease,box-shadow .3s ease,color .3s ease}
+aside a::before{transition:box-shadow .3s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+aside a.on{animation:cf-nav-in .3s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 12px rgba(var(--ac),.3))}
+aside a.on::before{transform:translateY(-50%) scale(1.1)}
+aside a.on::after{content:"";position:absolute;left:0;top:16%;bottom:16%;width:3px;border-radius:0 3px 3px 0;
+  background:rgb(var(--ac));box-shadow:0 0 14px rgba(var(--ac),.9);animation:cf-bar-in .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes cf-nav-in{from{clip-path:inset(0 100% 0 0 round 12px);opacity:.5}to{clip-path:inset(0 0 0 0 round 12px);opacity:1}}
+@keyframes cf-bar-in{from{transform:translateX(-12px) scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- Search ---- */
+#q{transition:box-shadow .3s ease,border-color .3s ease,background .3s ease,transform .3s ease}
+#q:focus{border-color:rgba(var(--ring),.95);
+  box-shadow:0 0 0 1px rgba(var(--ring),.55),0 0 0 4px rgba(var(--ac),.12),0 0 30px rgba(var(--ac),.25),inset 0 0 18px rgba(var(--ring),.06)}
+#res>.grid{animation:cf-res .28s ease-out}
+@keyframes cf-res{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.empty{position:relative;overflow:hidden;border-radius:16px;
+  animation:cf-fade-up .6s cubic-bezier(.2,.7,.2,1) backwards,cf-float 6s ease-in-out .6s infinite}
+.empty::after{content:"";position:absolute;left:20%;right:20%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--ac),.9),transparent);animation:cf-scan 3.6s ease-in-out infinite}
+@keyframes cf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes cf-scan{0%{top:8%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:92%;opacity:0}}
+
+/* ---- Filter panel + active filter indicators ---- */
+main>.card:has(#fc){position:relative}
+main>.card:has(#fc)::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--ring),.8),rgba(var(--ac),.9),transparent)}
+#fc:has(option:checked:not([value=""])),#fl:has(option:checked:not([value=""])),#fd:not([value=""]){
+  border-color:rgb(var(--ac));box-shadow:inset 0 -2px 0 rgb(var(--ac)),0 0 16px rgba(var(--ac),.2)}
+
+/* ---- Premium item cards: racing tick, top sheen, max 2.5deg 3D tilt ---- */
+.post{position:relative;transition:box-shadow .35s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+.post::before{content:"";position:absolute;left:14px;top:0;width:34px;height:2px;z-index:2;pointer-events:none;border-radius:0 0 2px 2px;
+  background:rgb(var(--ac));box-shadow:0 0 10px rgba(var(--ac),.8)}
+.post:hover{transform:perspective(900px) translateY(-4px) rotateX(2deg)}
+.grid:not(.list)>.post:nth-child(3n+1):hover{transform:perspective(900px) translateY(-4px) rotateX(2deg) rotateY(2.5deg)}
+.grid:not(.list)>.post:nth-child(3n):hover{transform:perspective(900px) translateY(-4px) rotateX(2deg) rotateY(-2.5deg)}
+.grid.list .post:hover{transform:translateX(4px)}
+@supports (animation-timeline:view()){
+  @keyframes cf-slide{from{opacity:0;translate:-48px 0}to{opacity:1;translate:0 0}}
+  .grid.list>.card{animation-name:cf-slide}   /* grid → list: cards slide in sideways */
+}
+
+/* ---- Upload area (Create Post) ---- */
+#pv{min-height:250px;font-size:72px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  background-image:radial-gradient(60% 80% at 50% 0%,rgba(var(--ring),.12),transparent 70%),linear-gradient(160deg,rgba(var(--ring),.06),rgba(var(--ring),.01));
+  box-shadow:inset 0 1px 0 rgba(var(--ring),.18)}
+#pv::after{content:"";position:absolute;inset:10px;z-index:0;pointer-events:none;border-radius:10px;--d:rgba(var(--dash),.55);
+  background:
+    linear-gradient(90deg,var(--d) 50%,transparent 50%) 0 0/18px 1.5px repeat-x,
+    linear-gradient(90deg,var(--d) 50%,transparent 50%) 0 100%/18px 1.5px repeat-x,
+    linear-gradient(0deg,var(--d) 50%,transparent 50%) 0 0/1.5px 18px repeat-y,
+    linear-gradient(0deg,var(--d) 50%,transparent 50%) 100% 0/1.5px 18px repeat-y;
+  animation:cf-ants 1.4s linear infinite}
+#pv:hover::after{--d:rgb(var(--ac))}
+#pv[style*="background-image"]::after{display:none}
+@keyframes cf-ants{from{background-position:0 0,0 100%,0 0,100% 0}to{background-position:18px 0,-18px 100%,0 18px,100% -18px}}
+#pv[style*="background-image"]{animation:cf-prev .55s cubic-bezier(.2,.7,.2,1);
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.6),0 0 0 1px rgba(var(--ring),.25),0 0 30px rgba(var(--ac),.14)}
+@keyframes cf-prev{from{opacity:.2;transform:scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+input[type=file]::file-selector-button{margin-right:12px;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;color:#fff;font:inherit;
+  background:linear-gradient(135deg,rgb(var(--ac)),rgba(var(--ac),.7));box-shadow:0 6px 16px -6px rgba(var(--ac),.6)}
+
+/* ---- Inputs: ice-gray focus ring, lift, placeholder fade ---- */
+input:not([type=checkbox]):not([type=file]),select,textarea{transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
+:root:root input:not([type=checkbox]):not([type=file]):focus,:root:root select:focus,:root:root textarea:focus{
+  border-color:rgba(var(--ring),.9);transform:translateY(-1px);
+  box-shadow:0 0 0 3px rgba(var(--ring),.18),0 0 24px rgba(var(--ac),.16)}
+input::placeholder,textarea::placeholder{transition:opacity .3s ease,color .3s ease}
+input:focus::placeholder,textarea:focus::placeholder{opacity:.45}
+
+/* ---- Messages ---- */
+.cl{background:rgba(var(--ring),.04);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ci{position:relative;transition:background .3s ease,transform .3s ease}
+.ci:hover{transform:translateX(2px)}
+.ci:has(.bdg)::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;
+  background:rgb(var(--ac));box-shadow:0 0 12px rgba(var(--ac),.9)}
+.m{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(var(--ring),.12)}
+.m.me{border-color:rgba(var(--ac),.5);transform-origin:100% 100%}
+.msgs>.m:last-child{animation:cf-msg .4s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes cf-msg{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---- Unread badges: subtle pulse ---- */
+.bdg{animation:cf-pulse 2.4s ease-out infinite}
+@keyframes cf-pulse{0%{box-shadow:0 0 0 0 rgba(var(--pulse),.55)}70%,100%{box-shadow:0 0 0 8px rgba(var(--pulse),0)}}
+
+/* ---- Settings: glass sections, toggles, profile ---- */
+.form h3{display:flex;align-items:center;gap:12px}
+.form h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--ac),.6),transparent)}
+.form label{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px 12px;border-radius:12px;transition:background .3s ease}
+.form label:hover{background:rgba(var(--ring),.05)}
+:root:root input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px!important;height:24px;padding:0;border-radius:99px;cursor:pointer;
+  border:1px solid rgba(var(--ring),.25);
+  background:radial-gradient(circle,#fff 0 9px,transparent 10px) 3px 50%/20px 20px no-repeat,rgba(var(--ring),.22);
+  transition:background-position .3s cubic-bezier(.2,.7,.2,1),background-color .3s ease,box-shadow .3s ease,border-color .3s ease}
+:root:root input[type=checkbox]:checked{background-position:calc(100% - 3px) 50%;background-color:rgb(var(--ac));
+  border-color:rgba(var(--ac),.9);box-shadow:0 0 18px rgba(var(--ac),.55)}
+:root:root input[type=checkbox]:focus-visible{outline:2px solid rgba(var(--ring),.6);outline-offset:2px}
+aside .me{margin-left:2px;margin-right:2px;padding:10px 12px;position:relative;overflow:hidden;border:1px solid rgba(var(--ring),.14);border-radius:16px;
+  background:linear-gradient(160deg,rgba(var(--ring),.10),rgba(var(--ring),.02));
+  box-shadow:inset 0 1px 0 rgba(var(--ring),.18),0 14px 28px -16px rgba(0,0,0,.5)}
+aside .me::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgb(var(--ac)),transparent)}
+aside .me .av{outline:2px solid rgba(var(--ac),.7);outline-offset:2px}
+
+/* ---- Page transitions: fade + slight vertical movement ---- */
+main>.card:not(.chat),main>#res,main>.grid,main>h3,main>.row{animation:cf-fade-up .5s cubic-bezier(.2,.7,.2,1) .12s backwards}
+
+/* ---- Logo metallic shine sweep ---- */
+aside .logo{position:relative;overflow:hidden}
+aside .logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(var(--shine),.55),transparent);
+  transform:translateX(-130%) skewX(-18deg);animation:cf-shine 6s ease-in-out 1.6s infinite}
+@keyframes cf-shine{0%{transform:translateX(-130%) skewX(-18deg)}22%,100%{transform:translateX(230%) skewX(-18deg)}}
+
+/* ---- Buttons: light sweep on hover; loading scan line ---- */
+.btn,.chip{position:relative;overflow:hidden}
+.btn::after,.chip::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(var(--ac),.38) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.btn.p::after{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%)}
+.btn:not(:disabled):hover::after,.chip:hover::after{transform:translateX(120%)}
+#pub:disabled::before,#lb:disabled::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);box-shadow:0 0 10px rgba(255,255,255,.8);
+  animation:cf-scan-y 1.1s linear infinite}
+@keyframes cf-scan-y{from{top:-2px}to{top:100%}}
+
+/* ---- Dialogs: blur + scale entrance ---- */
+dialog[open]{animation:cf-dlg .38s cubic-bezier(.2,.7,.2,1)}
+dialog[open]::backdrop{animation:cf-fade .38s ease-out}
+@keyframes cf-dlg{from{opacity:0;transform:scale(.94) translateY(8px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes cf-fade{from{opacity:0}to{opacity:1}}
+
+/* ---- Background: slow-moving ambient glow ---- */
+.app::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(32% 32% at 78% 80%,rgba(var(--glow),.16),transparent 70%),radial-gradient(26% 26% at 20% 30%,rgba(var(--glow),.07),transparent 70%);
+  animation:cf-ambient 26s ease-in-out infinite alternate}
+@keyframes cf-ambient{0%{transform:translate3d(-6%,4%,0) scale(1)}100%{transform:translate3d(8%,-6%,0) scale(1.15)}}
+
+/* settings sections: staggered entrance */
+.form>*{animation:cf-fade-up .5s cubic-bezier(.2,.7,.2,1) backwards}
+.form>:nth-child(2){animation-delay:0.06s}.form>:nth-child(3){animation-delay:0.09s}.form>:nth-child(4){animation-delay:0.12s}.form>:nth-child(5){animation-delay:0.15s}.form>:nth-child(6){animation-delay:0.18s}.form>:nth-child(7){animation-delay:0.21s}.form>:nth-child(8){animation-delay:0.24s}.form>:nth-child(9){animation-delay:0.27s}.form>:nth-child(10){animation-delay:0.3s}.form>:nth-child(11){animation-delay:0.33s}.form>:nth-child(12){animation-delay:0.36s}.form>:nth-child(13){animation-delay:0.39s}.form>:nth-child(14){animation-delay:0.42s}
+
+/* ---- Delete my sent message (button appears on hover) ---- */
+.m{position:relative}
+.cf-del{position:absolute;left:-36px;top:50%;width:28px;height:28px;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;
+  color:var(--mu);background:rgba(var(--ring),.08);border:1px solid rgba(var(--ring),.18);
+  opacity:0;transform:translateY(-50%) scale(.85);
+  transition:opacity .25s ease,transform .25s ease,color .25s ease,background .25s ease,box-shadow .25s ease}
+.cf-del::after{content:"";position:absolute;inset:-8px}
+.m:hover .cf-del,.cf-del:focus-visible{opacity:1;transform:translateY(-50%) scale(1)}
+.cf-del:hover{color:#fff;background:rgb(var(--ac));border-color:transparent;box-shadow:0 0 16px rgba(var(--ac),.6)}
+@media (hover:none){.cf-del{opacity:.85;transform:translateY(-50%) scale(1)}}
+.m.cf-gone{opacity:.65;font-style:italic}
+/* chat spacing: sent bubbles also carry the sidebar's .me class, whose margin-top:auto spread them apart */
+.m.me{margin-top:0}
+</style></head><body>
+<div class="app"><aside id="side"></aside><main id="main"></main></div>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+const CATS=["Electronics","Bags","Keys","Documents","Clothing","Accessories","Books","Other"];
+const EM={Electronics:"📱",Bags:"🎒",Keys:"🔑",Documents:"📄",Clothing:"🧥",Accessories:"⌚",Books:"📚",Other:"📦"};
+const LOCS=["Library","Main Cafeteria","Science Building","Sports Hall","Lecture Hall B","Parking Lot"];
+const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const seed=()=>({me:{name:"Alex Student",user:"alex",bio:"",theme:"system",nm:true,np:true,ne:false},
+posts:[["Black iPhone 13","Found near the back desks, cracked blue case.","Electronics","Library","maya_k",1],["Brown leather wallet","Contains student card, no cash.","Accessories","Main Cafeteria","omar_b",2],["Set of 3 keys","Silver ring with a red tag.","Keys","Lecture Hall B","lina_r",3],["Navy backpack","Has a calculus textbook inside.","Bags","Science Building","maya_k",4],["Grey hoodie","Size M, left on a bench.","Clothing","Sports Hall","sam_t",5],["Physics notebook","Name smudged on the cover.","Books","Library","omar_b",6]].map((p,i)=>({id:"d"+i,title:p[0],desc:p[1],cat:p[2],loc:p[3],user:p[4],date:d(p[5]),created:d(p[5]),status:"Active",img:"",demo:1})),
+convs:[],notifs:[{id:1,t:"Welcome to CampusFind! Posts marked DEMO are sample data.",r:0,ts:Date.now()}]});
+let S;try{S=JSON.parse(localStorage.getItem("cf"))}catch(e){}if(!S)S=seed();
+const save=()=>{};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.className="s";setTimeout(()=>t.className="",2500)};
+let F={q:"",cat:"",loc:"",date:"",sort:"new",view:"grid"},cur=null,editId=null,pend="";
+const NAV=[["home","🏠","Home"],["explore","🔍","Explore"],["create","➕","Create Post"],["messages","💬","Messages"],["mine","🗂️","My Posts"],["notifs","🔔","Notifications"],["settings","⚙️","Settings"]];
+const pg=()=>(location.hash.slice(1)||"home");
+function theme(){const t=S.me.theme;t==="system"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",t)}
+function side(){const p=pg(),un=S.notifs.filter(n=>!n.r).length,um=S.convs.reduce((a,c)=>a+c.unread,0);
+$("#side").innerHTML=`<div class="logo">🔎 CampusFind</div>`+NAV.map(n=>`<a href="#${n[0]}" class="${p===n[0]?"on":""}">${n[1]}<span class="t">${n[2]}</span>${n[0]==="notifs"&&un?`<b class="bdg">${un}</b>`:""}${n[0]==="messages"&&um?`<b class="bdg">${um}</b>`:""}</a>`).join("")+`<div class="me"><div class="av">${esc(S.me.name[0])}</div><div><b>${esc(S.me.name)}</b><div class="mu" style="font-size:12px">@${esc(S.me.user)}</div></div></div>`}
+const ini=u=>`<div class="av">${esc(u[0].toUpperCase())}</div>`;
+function filt(){let l=S.posts.filter(p=>p.status==="Active"||F.showAll);const q=F.q.toLowerCase();
+l=l.filter(p=>(!q||(p.title+p.desc).toLowerCase().includes(q))&&(!F.cat||p.cat===F.cat)&&(!F.loc||p.loc===F.loc)&&(!F.date||p.date===F.date));
+return l.sort((a,b)=>F.sort==="new"?b.created.localeCompare(a.created):a.created.localeCompare(b.created))}
+function card(p){const ret=p.status==="Returned";return `<div class="card post"><div class="ph" data-v="${p.id}" style="${p.img?`background-image:url(${p.img})`:""}">${p.img?"":EM[p.cat]}</div><div class="pb"><b>${esc(p.title)}</b>${p.demo?' <span class="tag">DEMO</span>':""}<span class="mu">${esc(p.desc)}</span><div class="row"><span class="tag">${p.cat}</span>${ret?'<span class="tag Returned">Returned</span>':""}</div><span class="mu" style="font-size:13px">📍 ${esc(p.loc)} · Found ${p.date}</span><div class="row mu" style="font-size:13px">${ini(p.user).replace("av","av\" style=\"width:22px;height:22px;font-size:10px")}@${esc(p.user)} · posted ${p.created}</div><div class="row" style="margin-top:auto"><button class="btn" data-v="${p.id}">View Details</button><button class="btn p" data-c="${p.id}" ${ret?"disabled":""}>Contact Finder</button></div></div></div>`}
+function gridHtml(l){return `<div class="grid ${F.view==="list"?"list":""}">${l.length?l.map(card).join(""):`<div class="empty">🕵️<br><b>No items match</b><br>Try clearing filters or searching a different word.</div>`}</div>`}
+function home(){const l=filt();return `<h1>Find what you've lost.</h1><p class="mu">Students post items they find on campus. Spot yours? Contact the finder privately.</p><input id="q" placeholder="Search for a lost item..." value="${esc(F.q)}"><div class="chips">${["",...CATS].map(c=>`<button class="chip ${F.cat===c?"on":""}" data-cat="${c}">${c||"All"}</button>`).join("")}</div><h3>Recently published</h3><div id="res">${gridHtml(l.slice(0,9))}</div>`}
+function explore(){return `<h1>Explore</h1><div class="card" style="padding:14px;margin-top:12px"><div class="row"><input id="q" style="flex:2;min-width:180px" placeholder="Search name or description" value="${esc(F.q)}"><select id="fc" style="flex:1"><option value="">All categories</option>${CATS.map(c=>`<option ${F.cat===c?"selected":""}>${c}</option>`).join("")}</select><select id="fl" style="flex:1"><option value="">All locations</option>${LOCS.map(c=>`<option ${F.loc===c?"selected":""}>${c}</option>`).join("")}</select><input type="date" id="fd" style="flex:1" value="${F.date}"><select id="fs" style="flex:1"><option value="new" ${F.sort==="new"?"selected":""}>Newest</option><option value="old" ${F.sort==="old"?"selected":""}>Oldest</option></select><button class="btn" id="vt">${F.view==="grid"?"☰ List":"▦ Grid"}</button><button class="btn" id="clr">Clear all</button></div></div><div id="res">${gridHtml(filt())}</div>`}
+function create(){const e=S.posts.find(p=>p.id===editId)||{};pend=e.img||"";return `<h1>${e.id?"Edit post":"Create Post"}</h1><p class="mu">Publish an item you found on campus.</p><form class="card form" id="pf" onsubmit="return false"><div id="pv" class="ph" style="height:180px;border-radius:12px;${pend?`background-image:url(${pend})`:""}">${pend?"":"🖼️"}</div><div class="row"><input type="file" id="fi" accept="image/*" style="flex:1"><button class="btn" id="rm" type="button">Remove</button></div><div class="err" id="e0"></div><input id="t" placeholder="Item title *" value="${esc(e.title||"")}"><select id="c"><option value="">Category *</option>${CATS.map(c=>`<option ${e.cat===c?"selected":""}>${c}</option>`).join("")}</select><textarea id="ds" rows="4" placeholder="Description *">${esc(e.desc||"")}</textarea><input id="l" list="ll" placeholder="Where was it found? *" value="${esc(e.loc||"")}"><datalist id="ll">${LOCS.map(l=>`<option>${l}</option>`).join("")}</datalist><input type="date" id="dt" max="${d(0)}" value="${e.date||d(0)}"><div class="err" id="e1"></div><div class="row"><button class="btn p" id="pub">${e.id?"Save changes":"Publish Post"}</button><button class="btn" id="cn" type="button">Cancel</button></div></form>`}
+function mine(){const l=S.posts.filter(p=>p.user===S.me.user);return `<h1>My Posts</h1><div class="grid" style="grid-template-columns:1fr">${l.length?l.map(p=>`<div class="card row" style="padding:12px"><div class="ph" data-v="${p.id}" style="width:90px;height:70px;font-size:30px;border-radius:10px;${p.img?`background-image:url(${p.img})`:""}">${p.img?"":EM[p.cat]}</div><div style="flex:1;min-width:160px"><b>${esc(p.title)}</b><div class="mu" style="font-size:13px">${p.cat} · ${p.created}</div></div><span class="tag ${p.status}">${p.status}</span><button class="btn" data-v="${p.id}">View</button><button class="btn" data-ed="${p.id}">Edit</button><button class="btn" data-st="${p.id}:Returned">Mark returned</button><button class="btn" data-st="${p.id}:${p.status==="Archived"?"Active":"Archived"}">${p.status==="Archived"?"Unarchive":"Archive"}</button><button class="btn d" data-del="${p.id}">Delete</button></div>`).join(""):`<div class="empty">You haven't posted anything yet.<br><a href="#create">Publish your first post</a></div>`}</div>`}
+function msgs(){const c=S.convs.find(x=>x.id===cur)||null;if(c){c.unread=0}
+const lst=S.convs.map(x=>{const l=x.msgs[x.msgs.length-1];return `<div class="ci ${x.id===cur?"on":""}" data-cv="${x.id}">${ini(x.with)}<div style="min-width:0;flex:1"><b>@${esc(x.with)}</b>${x.unread?`<b class="bdg">${x.unread}</b>`:""}<div class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px">${l?esc(l.t):"No messages yet"}</div></div></div>`}).join("")||`<div class="empty" style="padding:24px">No conversations yet.<br>Press “Contact Finder” on a post.</div>`;
+let r=`<div class="empty">Select a conversation</div>`;if(c){const p=S.posts.find(x=>x.id===c.post);r=`<div class="n">${ini(c.with)}<div><b>@${esc(c.with)}</b><div class="mu" style="font-size:12px">● Online (demo)${p?" · Re: "+esc(p.title):""}</div></div></div><div class="msgs" id="ms">${c.msgs.length?c.msgs.map(m=>`<div class="m ${m.me?"me":""}">${esc(m.t)}<small>${new Date(m.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):`<div class="empty">Say hello and describe your item.</div>`}</div><div class="row" style="padding:12px;border-top:1px solid var(--bd);flex-wrap:nowrap"><input id="mi" placeholder="Type your message"><button class="btn p" id="sd">Send</button></div>`}
+save();return `<h1>Messages</h1><div class="card chat"><div class="cl">${lst}</div><div class="cw">${r}</div></div>`}
+function notifs(){return `<h1>Notifications</h1><div class="row" style="margin:10px 0"><button class="btn" id="mall">Mark all as read</button><button class="btn d" id="cnt">Clear all</button></div><div class="card">${S.notifs.length?S.notifs.map(n=>`<div class="n ${n.r?"":"u"}"><span style="flex:1">${esc(n.t)}<div class="mu" style="font-size:12px">${new Date(n.ts).toLocaleString()}</div></span>${n.r?"":`<button class="btn" data-nr="${n.id}">Mark read</button>`}</div>`).join(""):`<div class="empty">You're all caught up 🎉</div>`}</div>`}
+function settings(){const m=S.me;return `<h1>Settings</h1><div class="card form" style="margin-top:14px"><h3 style="margin:0">Account</h3><input id="sn" placeholder="Full name" value="${esc(m.name)}"><input id="su" placeholder="Username" value="${esc(m.user)}"><textarea id="sb" rows="3" placeholder="Short bio">${esc(m.bio)}</textarea><h3 style="margin:8px 0 0">Appearance</h3><select id="st"><option value="light" ${m.theme==="light"?"selected":""}>Light</option><option value="dark" ${m.theme==="dark"?"selected":""}>Dark</option><option value="system" ${m.theme==="system"?"selected":""}>System</option></select><h3 style="margin:8px 0 0">Notifications</h3><label><input type="checkbox" id="s1" style="width:auto" ${m.nm?"checked":""}> Message notifications</label><label><input type="checkbox" id="s2" style="width:auto" ${m.np?"checked":""}> Post notifications</label><div class="err" id="e2"></div><div class="row"><button class="btn p" id="ss">Save Changes</button><button class="btn d" id="rs">Reset demo data</button></div></div>`}
+function render(){const p=pg();theme();side();const v={home,explore,create,messages:msgs,mine,notifs,settings}[p]||home;$("#main").innerHTML=v();bind();const ms=$("#ms");if(ms)ms.scrollTop=1e9}
+function refresh(){const r=$("#res");if(r)r.innerHTML=gridHtml(pg()==="home"?filt().slice(0,9):filt());bindCards()}
+function contact(id){const p=S.posts.find(x=>x.id===id);if(!p)return;if(p.user===S.me.user)return toast("This is your own post");
+let c=S.convs.find(x=>x.post===id);if(!c){c={id:"c"+Date.now(),with:p.user,post:id,unread:0,msgs:[]};S.convs.unshift(c)}cur=c.id;save();$("#dlg").close();location.hash="messages";render()}
+function view(id){const p=S.posts.find(x=>x.id===id);if(!p)return;const ret=p.status==="Returned";$("#dlg").innerHTML=`<div class="ph" style="height:260px;cursor:default;${p.img?`background-image:url(${p.img})`:""}">${p.img?"":EM[p.cat]}</div><div style="padding:20px;display:grid;gap:8px"><h2 style="margin:0">${esc(p.title)}</h2><div class="row"><span class="tag">${p.cat}</span><span class="tag ${p.status}">${p.status}</span>${p.demo?'<span class="tag">DEMO</span>':""}</div><p>${esc(p.desc)}</p><div class="mu">📍 ${esc(p.loc)}<br>Found on ${p.date} · Published ${p.created}<br>Finder: @${esc(p.user)}</div><div class="card" style="padding:12px;background:var(--soft)">${ret?"✅ This item has been returned to its owner.":"Is this yours? Message the finder to arrange pickup."}</div><div class="row"><button class="btn p" id="dc" ${ret?"disabled":""}>Contact Finder</button><button class="btn" onclick="$('#dlg').close()">Close</button></div></div>`;$("#dlg").showModal();$("#dc").onclick=()=>contact(id)}
+function bindCards(){document.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>view(e.dataset.v));document.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>contact(e.dataset.c))}
+function reply(c){setTimeout(()=>{const R=["Hi! Can you describe it in more detail?","Sounds right. When can you meet at the library?","Great, I'll bring it tomorrow at 2pm."];const m=R[c.msgs.length%R.length];c.msgs.push({t:m,me:0,ts:Date.now()});if(cur!==c.id||pg()!=="messages")c.unread++;if(S.me.nm)S.notifs.unshift({id:Date.now(),t:`@${c.with} replied to your message (demo auto-reply).`,r:0,ts:Date.now()});save();render()},1300)}
+function bind(){bindCards();const p=pg(),g=id=>document.getElementById(id);
+if(g("q"))g("q").oninput=e=>{F.q=e.target.value;refresh()};
+document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{F.cat=b.dataset.cat;render()});
+if(p==="explore"){g("fc").onchange=e=>{F.cat=e.target.value;refresh()};g("fl").onchange=e=>{F.loc=e.target.value;refresh()};g("fd").onchange=e=>{F.date=e.target.value;refresh()};g("fs").onchange=e=>{F.sort=e.target.value;refresh()};g("vt").onclick=()=>{F.view=F.view==="grid"?"list":"grid";render()};g("clr").onclick=()=>{F={q:"",cat:"",loc:"",date:"",sort:"new",view:F.view};render()}}
+if(p==="create"){const pv=g("pv");g("fi").onchange=e=>{const f=e.target.files[0];g("e0").textContent="";if(!f)return;if(!/^image\/(png|jpe?g|webp|gif)$/.test(f.type))return g("e0").textContent="Please choose a PNG, JPG, WEBP or GIF image.";if(f.size>1.5e6)return g("e0").textContent="Image must be under 1.5 MB.";const r=new FileReader();r.onload=()=>{pend=r.result;pv.style.backgroundImage=`url(${pend})`;pv.textContent=""};r.readAsDataURL(f)};
+g("rm").onclick=()=>{pend="";pv.style.backgroundImage="";pv.textContent="🖼️";g("fi").value=""};
+g("cn").onclick=()=>{editId=null;location.hash="home"};
+g("pub").onclick=()=>{const v={title:g("t").value.trim(),cat:g("c").value,desc:g("ds").value.trim(),loc:g("l").value.trim(),date:g("dt").value};if(!v.title||!v.cat||!v.desc||!v.loc||!v.date)return g("e1").textContent="Please fill in all required fields.";const b=g("pub");b.disabled=true;b.textContent="Publishing…";setTimeout(()=>{if(editId){Object.assign(S.posts.find(x=>x.id===editId),v,{img:pend})}else S.posts.unshift({id:"p"+Date.now(),...v,img:pend,user:S.me.user,status:"Active",created:d(0)});save();toast(editId?"Post updated":"Post published!");editId=null;location.hash="mine"},600)}}
+if(p==="messages"){document.querySelectorAll("[data-cv]").forEach(e=>e.onclick=()=>{cur=e.dataset.cv;render()});const send=()=>{const i=g("mi"),t=i.value.trim();if(!t)return;const c=S.convs.find(x=>x.id===cur);c.msgs.push({t,me:1,ts:Date.now()});save();render();reply(c)};if(g("sd")){g("sd").onclick=send;g("mi").onkeydown=e=>{if(e.key==="Enter")send()};g("mi").focus()}}
+if(p==="mine"){document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{editId=b.dataset.ed;location.hash="create";render()});document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const[i,s]=b.dataset.st.split(":");if(!confirm(`Set this post to ${s}?`))return;S.posts.find(x=>x.id===i).status=s;save();toast("Status updated");render()});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this post permanently?"))return;S.posts=S.posts.filter(x=>x.id!==b.dataset.del);save();toast("Post deleted");render()})}
+if(p==="notifs"){g("mall").onclick=()=>{S.notifs.forEach(n=>n.r=1);save();render()};g("cnt").onclick=()=>{S.notifs=[];save();render()};document.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>{S.notifs.find(n=>n.id==b.dataset.nr).r=1;save();render()})}
+if(p==="settings"){g("st").onchange=e=>{S.me.theme=e.target.value;theme()};g("ss").onclick=()=>{const n=g("sn").value.trim(),u=g("su").value.trim().toLowerCase();if(!n||!/^[a-z0-9_]{3,20}$/.test(u))return g("e2").textContent="Name required; username must be 3–20 letters, numbers or underscores.";S.posts.forEach(x=>{if(x.user===S.me.user)x.user=u});S.me.name=n;S.me.user=u;S.me.bio=g("sb").value;S.me.theme=g("st").value;S.me.nm=g("s1").checked;S.me.np=g("s2").checked;save();toast("Settings saved");render()};g("rs").onclick=()=>{if(confirm("Reset all data to the demo set?")){S=seed();save();cur=null;render()}}}}
+if(!location.hash.includes("create"))editId=null;
+addEventListener("hashchange",()=>{if(pg()!=="create")editId=null;render()});
+
+/* ================= SUPABASE BACKEND (replaces demo/localStorage data) ================= */
+const SB_URL="https://larhgbagpwmvrghwhqxc.supabase.co",SB_KEY="sb_publishable_c3svVv1Hzsi6uuF9OHERUQ_be_2H3X7"; // <-- paste your Project URL and publishable/anon key here
+const READY=SB_URL.startsWith("http");
+const sb=READY?supabase.createClient(SB_URL,SB_KEY):null;
+let ME=null,CH=null;
+$(".app").style.display="none";
+if(!READY)document.body.insertAdjacentHTML("beforeend","<p style='padding:40px'>Open this file and set <b>SB_URL</b> and <b>SB_KEY</b> near the end of the script.</p>");
+const toM=y=>({id:y.id,t:y.content,me:y.sender_id===ME.id,ts:y.created_at});
+const mapPost=r=>({id:r.id,title:r.title,desc:r.description,cat:r.category,loc:r.location,date:r.date_found,created:r.created_at.slice(0,10),status:r.status,img:r.image_url||"",user:r.profiles?.username||"user",uid:r.user_id});
+async function loadAll(){
+ const [p,c,n]=await Promise.all([
+  sb.from("posts").select("*,profiles(username)").order("created_at",{ascending:false}),
+  sb.from("conversation_participants").select("conversation_id,conversations(post_id)").eq("user_id",ME.id),
+  sb.from("notifications").select("*").order("created_at",{ascending:false})]);
+ const er=p.error||c.error||n.error;if(er){console.error(er);return toast("Could not load data: "+er.message)}
+ S.posts=p.data.map(mapPost);S.notifs=n.data.map(x=>({id:x.id,t:x.message,r:x.is_read,ts:x.created_at}));S.convs=[];
+ const ids=c.data.map(x=>x.conversation_id);
+ if(ids.length){
+  const [o,m]=await Promise.all([
+   sb.from("conversation_participants").select("conversation_id,profiles(username)").in("conversation_id",ids).neq("user_id",ME.id),
+   sb.from("messages").select("*").in("conversation_id",ids).order("created_at")]);
+  S.convs=c.data.map(x=>{const w=(o.data||[]).find(y=>y.conversation_id===x.conversation_id),ms=(m.data||[]).filter(y=>y.conversation_id===x.conversation_id);
+   return{id:x.conversation_id,post:x.conversations?.post_id,with:w?.profiles?.username||"user",msgs:ms.map(toM),unread:ms.filter(y=>!y.is_read&&y.sender_id!==ME.id).length}});
+ }
+}
+/* Login screen */
+function showLogin(){let a=$("#auth");if(!a){a=document.createElement("div");a.id="auth";a.style.cssText="position:fixed;inset:0;display:grid;place-items:center;z-index:50;padding:16px";document.body.appendChild(a)}
+ a.innerHTML=`<form class="card form" style="width:380px;max-width:100%"><h1>🔎 CampusFind</h1><p class="mu">Log in to find and return lost items.</p><input id="le" type="email" placeholder="College email" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><div class="err" id="lerr"></div><button class="btn p" id="lb">Log in</button></form>`;
+ $("#auth form").onsubmit=async e=>{e.preventDefault();const b=$("#lb");b.disabled=true;const r=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});b.disabled=false;if(r.error)$("#lerr").textContent=r.error.message}}
+async function start(s){
+ if(!s){ME=null;S={...S,posts:[],convs:[],notifs:[]};$(".app").style.display="none";return showLogin()}
+ const r=await sb.from("profiles").select("*").eq("id",s.user.id).single();
+ if(r.error){showLogin();return $("#lerr").textContent="No profile found for this account."}
+ ME=r.data;let th="system";try{th=localStorage.getItem("cf-theme")||"system"}catch(e){}
+ S={me:{name:ME.full_name||ME.username,user:ME.username,bio:ME.bio||"",theme:th,nm:true,np:true},posts:[],convs:[],notifs:[]};
+ const a=$("#auth");if(a)a.remove();$(".app").style.display="";await loadAll();subscribe();render()}
+/* Real-time: new messages + notifications */
+function subscribe(){if(CH)sb.removeChannel(CH);
+ CH=sb.channel("cf-"+ME.id)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async pl=>{const y=pl.new;let c=S.convs.find(x=>x.id===y.conversation_id);
+  if(!c){await loadAll();return render()}if(c.msgs.some(m=>m.id===y.id))return;c.msgs.push(toM(y));
+  if(y.sender_id!==ME.id){if(cur===c.id&&pg()==="messages")sb.from("messages").update({is_read:true}).eq("id",y.id).then(()=>{});else c.unread++}
+  pg()==="messages"?render():side()})
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+ME.id},pl=>{const x=pl.new;S.notifs.unshift({id:x.id,t:x.message,r:x.is_read,ts:x.created_at});pg()==="notifs"?render():side()})
+ .subscribe()}
+/* Start a conversation about a post */
+contact=async function(id){const p=S.posts.find(x=>x.id===id);if(!p)return;if(p.uid===ME.id)return toast("This is your own post");
+ let c=S.convs.find(x=>x.post===id&&x.with===p.user);
+ if(!c){const cid=crypto.randomUUID();let r=await sb.from("conversations").insert({id:cid,post_id:id});
+  if(!r.error)r=await sb.from("conversation_participants").insert([{conversation_id:cid,user_id:ME.id},{conversation_id:cid,user_id:p.uid}]);
+  if(r.error)return toast(r.error.message);c={id:cid,post:id,with:p.user,unread:0,msgs:[]};S.convs.unshift(c)}
+ cur=c.id;$("#dlg").close();location.hash="messages";render()}
+/* Publish / edit a post (uploads the photo to Storage) */
+async function publish(){const g=id=>document.getElementById(id);
+ const v={title:g("t").value.trim(),category:g("c").value,description:g("ds").value.trim(),location:g("l").value.trim(),date_found:g("dt").value};
+ if(!v.title||!v.category||!v.description||!v.location||!v.date_found)return g("e1").textContent="Please fill in all required fields.";
+ const b=g("pub"),lbl=b.textContent;b.disabled=true;b.textContent="Publishing…";const fail=m=>{b.disabled=false;b.textContent=lbl;g("e1").textContent=m};
+ let url=pend.startsWith("http")?pend:"";
+ if(pend.startsWith("data:")){const bl=await (await fetch(pend)).blob(),path=`${ME.id}/${Date.now()}.${(bl.type.split("/")[1]||"jpg").replace("jpeg","jpg")}`;
+  const u=await sb.storage.from("post-images").upload(path,bl,{contentType:bl.type});if(u.error)return fail(u.error.message);
+  url=sb.storage.from("post-images").getPublicUrl(path).data.publicUrl}
+ const row={...v,image_url:url||null};
+ const r=editId?await sb.from("posts").update({...row,updated_at:new Date().toISOString()}).eq("id",editId):await sb.from("posts").insert({...row,user_id:ME.id});
+ if(r.error)return fail(r.error.message);
+ toast(editId?"Post updated":"Post published!");editId=null;await loadAll();location.hash="mine";render()}
+/* Re-wire handlers after the original bind() runs */
+const _bind=bind;
+bind=function(){_bind();const p=pg(),g=id=>document.getElementById(id);if(!ME)return;
+ if(p==="create")g("pub").onclick=publish;
+ if(p==="messages"){
+  if(cur)sb.from("messages").update({is_read:true}).eq("conversation_id",cur).neq("sender_id",ME.id).eq("is_read",false).then(()=>{});
+  if(g("sd")){const send=async()=>{const i=g("mi"),t=i.value.trim();if(!t)return;i.value="";
+   const r=await sb.from("messages").insert({conversation_id:cur,sender_id:ME.id,content:t}).select().single();
+   if(r.error)return toast(r.error.message);const c=S.convs.find(x=>x.id===cur);if(!c.msgs.some(m=>m.id===r.data.id))c.msgs.push(toM(r.data));render()};
+   g("sd").onclick=send;g("mi").onkeydown=e=>{if(e.key==="Enter")send()}}}
+ if(p==="mine"){
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=async()=>{const[i,s]=b.dataset.st.split(":");if(!confirm(`Set this post to ${s}?`))return;
+   const r=await sb.from("posts").update({status:s,updated_at:new Date().toISOString()}).eq("id",i);if(r.error)return toast(r.error.message);await loadAll();toast("Status updated");render()});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this post permanently?"))return;
+   const r=await sb.from("posts").delete().eq("id",b.dataset.del);if(r.error)return toast(r.error.message);await loadAll();toast("Post deleted");render()})}
+ if(p==="notifs"){
+  g("mall").onclick=async()=>{await sb.from("notifications").update({is_read:true}).eq("user_id",ME.id);S.notifs.forEach(n=>n.r=true);render()};
+  g("cnt").onclick=async()=>{await sb.from("notifications").delete().eq("user_id",ME.id);S.notifs=[];render()};
+  document.querySelectorAll("[data-nr]").forEach(b=>b.onclick=async()=>{await sb.from("notifications").update({is_read:true}).eq("id",b.dataset.nr);S.notifs.find(n=>n.id===b.dataset.nr).r=true;render()})}
+ if(p==="settings"){
+  g("rs").textContent="Log out";g("rs").onclick=()=>sb.auth.signOut();
+  g("ss").onclick=async()=>{const n=g("sn").value.trim(),u=g("su").value.trim().toLowerCase();
+   if(!n||!/^[a-z0-9_]{3,20}$/.test(u))return g("e2").textContent="Name required; username must be 3–20 letters, numbers or underscores.";
+   const r=await sb.from("profiles").update({full_name:n,username:u,bio:g("sb").value}).eq("id",ME.id);
+   if(r.error)return g("e2").textContent=r.error.code==="23505"?"That username is taken.":r.error.message;
+   Object.assign(S.me,{name:n,user:u,bio:g("sb").value,theme:g("st").value,nm:g("s1").checked,np:g("s2").checked});
+   try{localStorage.setItem("cf-theme",S.me.theme)}catch(e){}await loadAll();toast("Settings saved");render()}}}
+/* Auth state (setTimeout avoids calling Supabase inside its own callback) */
+if(READY)sb.auth.onAuthStateChange((ev,s)=>{if(s&&ME&&s.user.id===ME.id)return;setTimeout(()=>start(s),0)});
+/* ================= END SUPABASE BACKEND ================= */
+</script>
+<script>
+/* ===== Delete my messages / chats (added; wraps loadAll()/bind()/subscribe(); nothing existing edited) ===== */
+/* "Removed for you" is remembered in this browser, so it works even when the database refuses deletes. */
+const TOMB="🚫 This message was deleted";
+let HID={m:[],c:{}};
+const hkey=()=>"cf-hide-"+ME.id;
+const hload=()=>{try{HID=JSON.parse(localStorage.getItem(hkey()))||{}}catch(e){HID={}}HID.m=HID.m||[];HID.c=HID.c||{}};
+const hsave=()=>{try{localStorage.setItem(hkey(),JSON.stringify(HID))}catch(e){}};
+const hideRemoved=()=>{hload();
+ S.convs.forEach(c=>{const t=HID.c[c.id];c.msgs=c.msgs.filter(m=>!HID.m.includes(m.id)&&(!t||new Date(m.ts)>new Date(t)))});
+ S.convs=S.convs.filter(c=>!HID.c[c.id]||c.msgs.length)};
+const _loadAllDel=loadAll;
+/* messages I deleted earlier (only hidden locally back then): retry removing them for everyone */
+const syncHidden=async()=>{hload();const ids=[];
+ S.convs.forEach(c=>c.msgs.forEach(m=>{if(m.me&&m.id&&m.t!==TOMB&&HID.m.includes(m.id))ids.push(m.id)}));
+ await Promise.all(ids.map(async id=>{
+  let r=await sb.from("messages").delete().eq("id",id).eq("sender_id",ME.id).select();
+  if(!r.error&&r.data&&r.data.length)return;
+  await sb.from("messages").update({content:TOMB}).eq("id",id).eq("sender_id",ME.id).select()}))};
+loadAll=async function(){await _loadAllDel();if(ME){await syncHidden();hideRemoved()}};
+
+const _bindDel=bind;
+bind=function(){_bindDel();
+ if(!ME||pg()!=="messages"||!cur)return;
+ const c=S.convs.find(x=>x.id===cur);if(!c)return;
+ /* delete whole chat (removes it from my list; the other person keeps theirs) */
+ const hd=document.querySelector(".cw>.n");
+ if(hd){const x=document.createElement("button");x.type="button";x.className="btn d";x.style.marginLeft="auto";x.textContent="🗑 Delete chat";
+  x.onclick=()=>{if(!confirm("Delete this chat? It will be removed from your list."))return;
+   hload();const l=c.msgs[c.msgs.length-1];HID.c[c.id]=l?l.ts:new Date().toISOString();hsave();
+   S.convs=S.convs.filter(v=>v.id!==c.id);cur=null;toast("Chat deleted");render()};
+  hd.appendChild(x)}
+ /* delete one of my messages */
+ const nodes=document.querySelectorAll("#ms>.m");
+ if(nodes.length!==c.msgs.length)return;
+ c.msgs.forEach((m,i)=>{if(m.t===TOMB){nodes[i].classList.add("cf-gone");return}if(!m.me||!m.id)return;
+  const b=document.createElement("button");b.type="button";b.className="cf-del";b.title="Delete message";b.setAttribute("aria-label","Delete message");
+  b.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+  b.onclick=async()=>{if(!confirm("Delete this message for everyone?"))return;
+   let how="";
+   const r=await sb.from("messages").delete().eq("id",m.id).eq("sender_id",ME.id).select();
+   if(!r.error&&r.data&&r.data.length)how="all";
+   else{const u=await sb.from("messages").update({content:TOMB}).eq("id",m.id).eq("sender_id",ME.id).select();
+    if(!u.error&&u.data&&u.data.length)how="tomb"}
+   if(how!=="all"){hload();HID.m.push(m.id);hsave()}
+   toast(how?"Message deleted for everyone":"Removed for you only (the database blocks deleting for others)");
+   const k=c.msgs.findIndex(x=>x.id===m.id);if(k>-1)c.msgs.splice(k,1);render()};
+  nodes[i].appendChild(b)})};
+/* live removal when the other person really deletes a message */
+let CHD=null;const _subDel=subscribe;
+subscribe=function(){_subDel();if(CHD)sb.removeChannel(CHD);
+ CHD=sb.channel("cf-del-"+ME.id).on("postgres_changes",{event:"DELETE",schema:"public",table:"messages"},pl=>{
+  const id=pl.old&&pl.old.id;if(!id)return;
+  for(const c of S.convs){const i=c.msgs.findIndex(m=>m.id===id);if(i>-1){c.msgs.splice(i,1);pg()==="messages"?render():side();break}}}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages"},pl=>{const y=pl.new;if(!y||!y.id)return;for(const c of S.convs){const m=c.msgs.find(x=>x.id===y.id);if(m){if(m.t!==y.content){m.t=y.content;pg()==="messages"?render():side()}break}}}).subscribe()};
+</script>
+</body></html>
